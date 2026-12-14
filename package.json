@@ -1,0 +1,24 @@
+{
+  "name": "stl-parcels",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build:tiles": "node scripts/build-tiles.js",
+    "build:site": "node scripts/build-site.js",
+    "build": "npm run build:tiles && npm run build:site",
+    "start": "npm run build:site && serve dist"
+  },
+  "devDependencies": {
+    "d3-dsv": "^3.0.2",
+    "geojson-vt": "^5.0.4",
+    "geotiff": "^3.0.5",
+    "mapshaper": "^0.8.21",
+    "netlify-cli": "^27.29.0",
+    "proj4": "^2.23.0",
+    "serve": "^14.2.8",
+    "vt-pbf": "^3.1.3"
+  }
+}

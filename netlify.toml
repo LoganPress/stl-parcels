@@ -1,2 +1,12 @@
 [build]
-publish = "src"
+command = "npm run build"
+publish = "dist"
+
+[build.environment]
+NODE_VERSION = "26"
+
+# Tiles only change when the site is rebuilt.
+[[headers]]
+for = "/tiles/*"
+[headers.values]
+Cache-Control = "public, max-age=3600"

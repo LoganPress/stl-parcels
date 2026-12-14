@@ -6,71 +6,140 @@
     <title>STL Parcel Map</title>
     <link
       rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-      crossorigin=""
+      href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css"
+      integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"
+      crossorigin="anonymous"
     />
-  </head>
-  <body style="background-color: #f7f7f2">
-    <div
-      style="
-        width: 100%;
-        height: 100%;
+    <style>
+      body {
+        background-color: #f7f7f2;
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      main {
         display: flex;
         flex-direction: column;
         align-items: center;
         text-align: center;
-        margin-top: 20px;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         gap: 10px;
-      "
-    >
+        margin: 20px 10px;
+      }
+      #controls label {
+        margin: 0 6px;
+        white-space: nowrap;
+      }
+      #zoom-hint {
+        margin: 0;
+        font-size: 0.9em;
+        color: #555;
+        min-height: 1.2em;
+      }
+      .map-row {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        width: 100%;
+      }
+      #map {
+        height: 850px;
+        width: 1200px;
+        max-width: 100%;
+        position: relative;
+      }
+      #map-error {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: #e8e8e2;
+      }
+      .maptiler-logo {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        z-index: 2;
+      }
+      #legend {
+        display: grid;
+        grid-template-columns: 24px auto;
+        column-gap: 8px;
+        align-items: center;
+        text-align: left;
+        font-size: 0.85em;
+        max-width: 150px;
+      }
+      #legend .swatch {
+        width: 24px;
+        height: 32px;
+      }
+      #legend .gap {
+        grid-column: span 2;
+        height: 12px;
+      }
+      #legend .scale {
+        grid-column: span 2;
+        font-style: italic;
+        margin-bottom: 4px;
+      }
+      #legend .note {
+        grid-column: span 2;
+        color: #555;
+        margin-top: 6px;
+      }
+      .maplibregl-popup-content h4 {
+        margin: 0 0 4px;
+      }
+      .maplibregl-popup-content p {
+        margin: 2px 0;
+      }
+      @media (max-width: 900px) {
+        .map-row {
+          flex-direction: column;
+        }
+        #map {
+          height: 70vh;
+        }
+        #legend {
+          max-width: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
       <h1>STL Parcel Value and Value Density Map</h1>
       <p>
-        This is a map of land parcel values and values per acre for available
+        This is a map of land parcel values and values per acre for all
         parcels in the City of St. Louis, as of 2023 data. Please use
         responsibly.
       </p>
       <div id="controls">
         <label
-          ><input type="radio" name="metric" value="logTvd" checked />Log Total
-          Value Density</label
-        >
-        <label
-          ><input type="radio" name="metric" value="tvd" />Total Value
+          ><input type="radio" name="metric" value="tvd" checked />Total Value
           Density</label
         >
         <label
-          ><input type="radio" name="metric" value="logLir" />Log Land
-          Improvement Ratio</label
-        >
-        <label
-          ><input type="radio" name="metric" value="lir" />Land Improvement
+          ><input type="radio" name="metric" value="lir" />Improvement to Land
           Ratio</label
         >
+        <label><input type="radio" name="metric" value="zoning" />Zoning</label>
       </div>
-      <div
-        style="
-          display: flex;
-          flex-direction: row;
-          justify-content: center;
-          align-items: center;
-          gap: 20px;
-        "
-      >
-        <div id="map" style="height: 850px; width: 1200px; position: relative">
-          <a
-            href="https://www.maptiler.com/"
-            target="_blank"
-            style="position: absolute; bottom: 0; left: 0; z-index: 1000"
+      <p id="zoom-hint"></p>
+      <div class="map-row">
+        <div id="map">
+          <a class="maptiler-logo" href="https://www.maptiler.com/" target="_blank"
             ><img
-              width="200px"
-              height="52px"
+              width="200"
+              height="52"
               src="/assets/maptiler-logo-dark.png"
               alt="MapTiler logo"
           /></a>
         </div>
-        <div id="legend-container"></div>
+        <div id="legend"></div>
       </div>
       <p>
         Data courtesy of the
@@ -83,27 +152,15 @@
       <a href="https://github.com/LoganPress/stl-parcels" target="_blank"
         >View on GitHub</a
       >
-      <div
-        style="
-          display: flex;
-          flex-direction: row;
-          justify-content: center;
-          align-items: center;
-          gap: 1;
-          margin-top: 20px;
-        "
-      ></div>
-    </div>
+      <p>&copy; 2026 Logan Press</p>
+    </main>
 
     <script
-      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-      crossorigin=""
+      src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"
+      integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL"
+      crossorigin="anonymous"
     ></script>
-    <script src="https://d3js.org/d3.v6.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/geojson/0.5.0/geojson.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3-legend/2.25.6/d3-legend.js"></script>
-    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/d3-dsv/3.0.1/d3-dsv.min.js"></script> -->
+    <script src="config.js"></script>
     <script src="main.js"></script>
   </body>
 </html>
